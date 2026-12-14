@@ -538,37 +538,115 @@ const stories = {
     genre: "Мистика · Детектив",
     description: "Неизвестный номер прислал сообщение, которое изменит всё.",
     chapters: [
-      "Глава 1. Неизвестный номер",
-      "Глава 2. Кто ты?",
-      "Глава 3. Тайна прошлого"
-    ]
-  },
+      {
+        title: "Глава 1. Неизвестный номер",
+        text: `Вечер начинался совершенно обычно.
 
-  "Под одним небом": {
-    genre: "Романтика · Драма",
-    description: "Новая встреча, старые секреты и чувства, которые сложно объяснить.",
-    chapters: [
-      "Глава 1. Новая встреча",
-      "Глава 2. Неожиданный разговор",
-      "Глава 3. Под одним небом"
-    ]
-  },
+Ты сидел в своей комнате, когда телефон неожиданно завибрировал.
 
-  "Секрет другого мира": {
-    genre: "Фэнтези · Приключения",
-    description: "Обычная жизнь меняется после загадочного открытия.",
-    chapters: [
-      "Глава 1. Загадочная дверь",
-      "Глава 2. Другой мир",
-      "Глава 3. Первое испытание"
+Неизвестный номер:
+«Не открывай дверь. Что бы ты ни услышал».
+
+Ты нахмурился. Кто это мог быть?
+
+Через несколько секунд пришло второе сообщение:
+
+«Я знаю, что ты сейчас читаешь это».
+
+В коридоре послышались шаги.
+
+Телефон снова завибрировал.
+
+Неизвестный номер:
+«Пожалуйста, ответь мне. У нас мало времени».
+
+Ты набрал:
+«Кто ты?»
+
+Ответ пришёл почти мгновенно:
+
+«Тот, кто уже однажды пытался тебя предупредить».
+
+И вдруг экран телефона погас...`
+      },
+      {
+        title: "Глава 2. Кто ты?",
+        text: `Утром телефон снова заработал.
+
+На экране было новое сообщение:
+
+«Прости за вчерашнее. Я не мог объяснить всё сразу».
+
+Ты ответил:
+«Мне нужны ответы. Кто ты?»
+
+Незнакомец долго не отвечал.
+
+Затем пришло сообщение:
+
+«Меня зовут Алекс. И я знаю о твоём прошлом больше, чем ты думаешь».
+
+Ты перечитал сообщение несколько раз.
+
+Откуда он знает твоё имя?
+
+Следом появилось ещё одно сообщение:
+
+«Сегодня найди старую фотографию. Посмотри на человека позади тебя».
+
+Ты открыл семейный альбом и нашёл снимок, о котором давно забыл.
+
+На заднем плане действительно стоял незнакомец.
+
+Но самое странное — фотография была сделана много лет назад.`
+      },
+      {
+        title: "Глава 3. Тайна прошлого",
+        text: `Ты снова написал Алексу:
+
+«Я нашёл фотографию. Объясни, что происходит».
+
+Ответ появился не сразу.
+
+«Этот человек связан с историей твоей семьи. Я пытался найти его много лет».
+
+Ты спросил:
+«Почему ты выбрал именно меня?»
+
+Алекс ответил:
+
+«Потому что на фотографии есть ещё кое-что. Посмотри на оборотную сторону».
+
+Ты перевернул снимок.
+
+Там была короткая надпись:
+
+«Когда придёт время, найди того, кто отправляет сообщения».
+
+Телефон завибрировал.
+
+Алекс:
+«Теперь ты знаешь достаточно. Но это только начало».
+
+Внизу экрана появилось новое уведомление.
+
+Другой неизвестный номер:
+«Не доверяй Алексу».
+
+Конец первой части.`
+      }
     ]
   }
 };
+
+let currentStory = null;
 
 function openStory(title) {
   const story = stories[title];
 
   if (!story) return;
+
+  currentStory = story;
 
   document.getElementById("storyTitle").textContent = title;
   document.getElementById("storyGenre").textContent = story.genre;
@@ -577,27 +655,35 @@ function openStory(title) {
   const chaptersBox = document.getElementById("storyChapters");
   chaptersBox.innerHTML = "";
 
+  document.getElementById("chapterReader").style.display = "none";
+
   story.chapters.forEach((chapter, index) => {
-  const item = document.createElement("button");
+    const item = document.createElement("button");
 
-  item.textContent = chapter;
-  item.style.display = "block";
-  item.style.width = "100%";
-  item.style.marginTop = "8px";
+    item.textContent = chapter.title;
+    item.style.display = "block";
+    item.style.width = "100%";
+    item.style.marginTop = "8px";
 
-  item.addEventListener("click", () => {
-  document.getElementById("chapterTitle").textContent = chapter;
-  document.getElementById("chapterText").textContent =
-    "Здесь скоро появится полноценный текст этой главы.";
+    item.addEventListener("click", () => {
+      openChapter(index);
+    });
 
-  document.getElementById("chapterReader").style.display = "block";
-});
-
-  chaptersBox.appendChild(item);
-});
+    chaptersBox.appendChild(item);
+  });
 
   showPage("storyReaderPage");
 }
+  function openChapter(index) {
+  const chapter = currentStory.chapters[index];
+
+  if (!chapter) return;
+
+  document.getElementById("chapterTitle").textContent = chapter.title;
+  document.getElementById("chapterText").textContent = chapter.text;
+
+  document.getElementById("chapterReader").style.display = "block";
+  }
   function closeChapter() {
   document.getElementById("chapterReader").style.display = "none";
   }
