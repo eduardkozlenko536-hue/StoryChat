@@ -586,14 +586,21 @@ function openStory(title) {
   item.style.marginTop = "8px";
 
   item.addEventListener("click", () => {
-    alert("Открываем: " + chapter);
-  });
+  document.getElementById("chapterTitle").textContent = chapter;
+  document.getElementById("chapterText").textContent =
+    "Здесь скоро появится полноценный текст этой главы.";
+
+  document.getElementById("chapterReader").style.display = "block";
+});
 
   chaptersBox.appendChild(item);
 });
 
   showPage("storyReaderPage");
 }
+  function closeChapter() {
+  document.getElementById("chapterReader").style.display = "none";
+  }
 function renderCharacters() {
   charactersBox.innerHTML = "";
 
