@@ -1,0 +1,693 @@
+[14.12.2026 19:18] Mosh4ik♒ ﹆: <!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StoryChat</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #100d17;
+  color: #f5efff;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  padding: 20px;
+  background: #191323;
+  border-bottom: 1px solid #342344;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: bold;
+  color: #bd83ff;
+}
+
+main {
+  max-width: 850px;
+  margin: auto;
+  padding: 20px;
+  padding-bottom: 90px;
+}
+
+h2 {
+  margin-top: 10px;
+}
+
+.subtitle {
+  color: #a99bb8;
+  margin-bottom: 22px;
+}
+
+.characters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.character {
+  background: #20182c;
+  border: 1px solid #38274c;
+  border-radius: 16px;
+  padding: 16px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.character:hover {
+  border-color: #a45aff;
+  transform: translateY(-2px);
+}
+
+.avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 25px;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+
+.character h3 {
+  margin: 5px 0;
+}
+
+.character p {
+  color: #b9a9c8;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.tag {
+  display: inline-block;
+  background: #38234e;
+  color: #d7b6ff;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  margin-top: 5px;
+}
+
+button {
+  background: #853ee0;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 11px 15px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+button:hover {
+  background: #a45aff;
+}
+
+.secondary {
+  background: #30243d;
+}
+
+.hidden {
+  display: none !important;
+}
+
+#chatScreen {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 115px);
+  min-height: 450px;
+  max-height: 750px;
+  background: #171220;
+  border: 1px solid #38274c;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.chatHeader {
+  padding: 13px;
+  background: #21182d;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.chatHeader .avatar {
+  width: 43px;
+  height: 43px;
+  margin: 0;
+}
+
+.chatHeader h3 {
+  margin: 0 0 4px;
+}
+
+.chatHeader small {
+  color: #b7a7c6;
+}
+
+#messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.message {
+  max-width: 82%;
+  padding: 11px 13px;
+  border-radius: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.received {
+  align-self: flex-start;
+  background: #30233e;
+}
+
+.sent {
+  align-self: flex-end;
+  background: #7138b4;
+}
+
+.message small {
+  display: block;
+  color: #cbb8dc;
+  font-size: 10px;
+  margin-top: 5px;
+  text-align: right;
+}
+
+#suggestions {
+  display: flex;
+  gap: 7px;
+  padding: 8px 12px;
+  overflow-x: auto;
+}
+
+#suggestions button {
+  flex-shrink: 0;
+  background: #342342;
+  font-size: 12px;
+}
+
+.chatInput {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid #38274c;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  background: #281e34;
+  border: 1px solid #49345f;
+  color: white;
+  border-radius: 10px;
+  padding: 12px;
+  outline: none;
+}
+
+input:focus {
+  border-color: #a45aff;
+}
+
+.panel {
+  background: #20182c;
+  padding: 18px;
+  border-radius: 14px;
+  margin-bottom: 13px;
+  border: 1px solid #38274c;
+}
+
+.panel p {
+  color: #b9a9c8;
+  line-height: 1.5;
+}
+
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  background: #191323;
+  border-top: 1px solid #38274c;
+}
+
+nav button {
+  background: #30243d;
+}
+
+nav button.active {
+  background: #853ee0;
+}
+
+.empty {
+  color: #a99bb8;
+  text-align: center;
+  padding: 30px;
+}
+
+@media (max-width: 500px) {
+  main {
+    padding: 13px;
+  }
+
+  .characters {
+    grid-template-columns: 1fr;
+  }
+
+  #chatScreen {
+    height: calc(100vh - 110px);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">✦ StoryChat</div>
+  <div>💜</div>
+</header>
+
+<main>
+[14.12.2026 19:18] Mosh4ik♒ ﹆: <section id="homePage">
+  <h2>Твои истории начинаются здесь</h2>
+  <div class="subtitle">Выбери персонажа и начни общение.</div>
+  <div id="characters" class="characters"></div>
+</section>
+
+<section id="chatPage" class="hidden">
+  <button class="secondary" id="backButton">← Назад</button>
+
+  <div id="chatScreen" style="margin-top:12px">
+    <div class="chatHeader">
+      <div id="chatAvatar" class="avatar"></div>
+      <div>
+        <h3 id="chatName"></h3>
+        <small id="chatGenre"></small>
+      </div>
+    </div>
+
+    <div id="messages"></div>
+    <div id="suggestions"></div>
+
+    <form class="chatInput" id="messageForm">
+      <input id="messageInput" type="text"
+        placeholder="Напиши сообщение..." autocomplete="off">
+      <button type="submit">➤</button>
+    </form>
+  </div>
+</section>
+
+<section id="storiesPage" class="hidden">
+  <h2>Каталог историй</h2>
+  <p class="subtitle">Выбери историю для знакомства с её сюжетом.</p>
+
+  <div class="panel">
+    <h3>Последнее сообщение</h3>
+    <span class="tag">Мистика · Детектив</span>
+    <p>Неизвестный номер прислал сообщение, которое изменит всё.</p>
+  </div>
+
+  <div class="panel">
+    <h3>Под одним небом</h3>
+    <span class="tag">Романтика · Драма</span>
+    <p>Новая встреча, старые секреты и чувства, которые сложно объяснить.</p>
+  </div>
+
+  <div class="panel">
+    <h3>Секрет другого мира</h3>
+    <span class="tag">Фэнтези · Приключения</span>
+    <p>Обычная жизнь меняется после загадочного открытия.</p>
+  </div>
+</section>
+
+<section id="settingsPage" class="hidden">
+  <h2>Настройки</h2>
+
+  <div class="panel">
+    <h3>Уведомления</h3>
+    <p>Сообщения <input type="checkbox" checked></p>
+    <p>Новые главы <input type="checkbox" checked></p>
+    <p>Напоминания <input type="checkbox" checked></p>
+    <p>Звуки <input type="checkbox" checked></p>
+    <p>Вибрация <input type="checkbox" checked></p>
+  </div>
+
+  <div class="panel">
+    <h3>О StoryChat</h3>
+    <p>Версия 1.0.0</p>
+    <p>Твоя история начинается здесь.</p>
+  </div>
+</section>
+
+</main>
+
+<nav>
+  <button class="active" data-page="homePage">Главная</button>
+  <button data-page="storiesPage">Истории</button>
+  <button data-page="settingsPage">Настройки</button>
+</nav>
+
+<script>
+"use strict";
+
+const characters = [
+  {
+    id: "alex",
+    name: "Алекс",
+    initials: "А",
+    genre: "Мистика · Детектив",
+    color: "#7136a8",
+    description: "Загадочный незнакомец, который знает о тебе больше, чем кажется.",
+    greeting: "Привет. Давно не общались...",
+    replies: [
+      "Есть кое-что, что я должен тебе рассказать.",
+      "Не думаю, что сейчас подходящий момент для этого.",
+      "Ты ведь тоже заметил, что здесь что-то не так?"
+    ]
+  },
+  {
+    id: "max",
+    name: "Макс",
+    initials: "М",
+    genre: "Школа · Драма",
+    color: "#a34d73",
+    description: "Весёлый парень, который всегда готов поддержать разговор.",
+    greeting: "О, привет! Как дела? Надеюсь, не скучаешь без меня 😄",
+    replies: [
+      "Вот это уже интереснее!",
+      "Ладно, признаюсь, у меня есть одна идея.",
+      "Ха-ха, ты меня удивляешь!"
+    ]
+  },
+  {
+    id: "sofia",
+    name: "София",
+    initials: "С",
+    genre: "Романтика · Школа",
+    color: "#bd639c",
+    description: "Добрая и общительная девушка, которая мечтает о новой жизни.",
+    greeting: "Привет! Я так рада, что ты написал(а) 💜",
+    replies: [
+      "Мне очень приятно это слышать!",
+      "Может, расскажешь мне подробнее?",
+      "Иногда так хочется просто поговорить."
+    ]
+  },
+  {
+    id: "daniel",
+    name: "Даниэль",
+    initials: "Д",
+    genre: "Детектив · Приключения",
+    color: "#426b9d",
+    description: "Спокойный и наблюдательный. Любит разгадывать загадки.",
+    greeting: "Здравствуйте. Полагаю, нам есть что обсудить.",
+    replies: [ "Интересное наблюдение.",
+  "Нужно проверить эту информацию.",
+  "Я уже кое-что подозреваю."
+    ]
+  },
+  {
+    id: "leon",
+    name: "Леон",
+    initials: "Л",
+    genre: "Фэнтези · Приключения",
+    color: "#a16b37",
+    description: "Путешественник между необычными мирами.",
+    greeting: "Ты наконец-то здесь. Я ждал этой встречи.",
+    replies: [
+      "Этот мир скрывает гораздо больше.",
+      "Тебе предстоит узнать правду.",
+      "Путь только начинается."
+    ]
+  },
+  {
+    id: "victoria",
+    name: "Виктория",
+    initials: "В",
+    genre: "Ужасы · Мистика",
+    color: "#526c75",
+    description: "Тихая девушка, которая знает историю заброшенного дома.",
+    greeting: "Привет. Надеюсь, ты не боишься тайн...",
+    replies: [
+      "Я бы не стала туда заходить.",
+      "Некоторые вещи лучше не тревожить.",
+      "Ты тоже это слышал?"
+    ]
+  }
+];
+
+const charactersBox = document.getElementById("characters");
+const messagesBox = document.getElementById("messages");
+const suggestionsBox = document.getElementById("suggestions");
+const messageInput = document.getElementById("messageInput");
+
+let currentCharacter = null;
+let conversations = {};
+
+try {
+  conversations = JSON.parse(
+    localStorage.getItem("storychat_conversations") || "{}"
+  );
+} catch (error) {
+  conversations = {};
+}
+
+function saveConversations() {
+  try {
+    localStorage.setItem(
+      "storychat_conversations",
+      JSON.stringify(conversations)
+    );
+  } catch (error) {
+    console.warn("Не удалось сохранить переписки.", error);
+  }
+}
+
+function showPage(pageId) {
+  const pages = [
+    "homePage",
+    "chatPage",
+    "storiesPage",
+    "settingsPage"
+  ];
+
+  pages.forEach(id => {
+    document.getElementById(id).classList.toggle(
+      "hidden",
+      id !== pageId
+    );
+  });
+
+  document.querySelectorAll("nav button").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.page === pageId
+    );
+  });
+}
+
+function renderCharacters() {
+  charactersBox.innerHTML = "";
+
+  characters.forEach(character => {
+    const item = document.createElement("div");
+    item.className = "character";
+
+    const avatar = document.createElement("div");
+    avatar.className = "avatar";
+    avatar.style.background = character.color;
+    avatar.textContent = character.initials;
+
+    const name = document.createElement("h3");
+    name.textContent = character.name;
+
+    const description = document.createElement("p");
+    description.textContent = character.description;
+
+    const genre = document.createElement("span");
+    genre.className = "tag";
+    genre.textContent = character.genre;
+
+    item.append(avatar, name, description, genre);
+
+    item.addEventListener("click", () => {
+      openChat(character.id);
+    });
+
+    charactersBox.appendChild(item);
+  });
+}
+
+function openChat(characterId) {
+  currentCharacter = characters.find(
+    character => character.id === characterId
+  );
+
+  if (!currentCharacter) return;
+
+  if (!conversations[characterId]) {
+    conversations[characterId] = [
+      {
+        text: currentCharacter.greeting,
+        sender: "received",
+        time: new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit"
+        })
+      }
+    ];
+
+    saveConversations();
+  }
+
+  document.getElementById("chatName").textContent =
+    currentCharacter.name;
+
+  document.getElementById("chatGenre").textContent =
+    currentCharacter.genre;
+
+  const avatar = document.getElementById("chatAvatar");
+  avatar.textContent = currentCharacter.initials;
+  avatar.style.background = currentCharacter.color;
+
+  renderMessages();
+  renderSuggestions();
+  showPage("chatPage");
+}
+
+function renderMessages() {
+  messagesBox.innerHTML = "";
+
+  const history = conversations[currentCharacter.id] || [];
+
+  history.forEach(message => {
+    const bubble = document.createElement("div");
+    bubble.className = "message " + message.sender;
+
+    const text = document.createElement("span");
+    text.textContent = message.text;
+
+    const time = document.createElement("small");
+    time.textContent = message.time;
+bubble.append(text, time);
+    messagesBox.appendChild(bubble);
+  });
+
+  messagesBox.scrollTop = messagesBox.scrollHeight;
+}
+
+function renderSuggestions() {
+  suggestionsBox.innerHTML = "";
+
+  const options = [
+    "Расскажи подробнее",
+    "Что случилось?",
+    "Я тебя слушаю"
+  ];
+
+  options.forEach(option => {
+    const button = document.createElement("button");
+    button.textContent = option;
+
+    button.addEventListener("click", () => {
+      sendMessage(option);
+    });
+
+    suggestionsBox.appendChild(button);
+  });
+}
+
+function sendMessage(text) {
+  const cleanText = text.trim();
+
+  if (!cleanText || !currentCharacter) return;
+
+  const history = conversations[currentCharacter.id];
+
+  history.push({
+    text: cleanText,
+    sender: "sent",
+    time: new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit"
+    })
+  });
+
+  saveConversations();
+  renderMessages();
+  messageInput.value = "";
+
+  setTimeout(() => {
+    const replies = currentCharacter.replies;
+    const reply = replies[
+      Math.floor(Math.random() * replies.length)
+    ];
+
+    history.push({
+      text: reply,
+      sender: "received",
+      time: new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit"
+      })
+    });
+
+    saveConversations();
+
+    if (currentCharacter) {
+      renderMessages();
+    }
+  }, 700);
+}
+
+document.getElementById("messageForm").addEventListener(
+  "submit",
+  event => {
+    event.preventDefault();
+    sendMessage(messageInput.value);
+  }
+);
+
+document.getElementById("backButton").addEventListener(
+  "click",
+  () => {
+    currentCharacter = null;
+    showPage("homePage");
+  }
+);
+
+document.querySelectorAll("nav button").forEach(button => {
+  button.addEventListener("click", () => {
+    currentCharacter = null;
+    showPage(button.dataset.page);
+  });
+});
+
+renderCharacters();
+showPage("homePage");
+</script>
+
+</body>
+</html>
