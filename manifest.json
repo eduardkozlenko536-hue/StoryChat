@@ -1,0 +1,12 @@
+
+{
+  "name": "StoryChat",
+  "short_name": "StoryChat",
+  "description": "Твои истории и любимые персонажи",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#171020",
+  "background_color": "#100b18"
+}
