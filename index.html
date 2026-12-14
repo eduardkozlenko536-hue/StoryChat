@@ -570,13 +570,20 @@ function openStory(title) {
   const chaptersBox = document.getElementById("storyChapters");
   chaptersBox.innerHTML = "";
 
-  story.chapters.forEach(chapter => {
-    const item = document.createElement("div");
-    item.className = "panel";
-    item.textContent = chapter;
-    item.style.marginTop = "8px";
-    chaptersBox.appendChild(item);
+  story.chapters.forEach((chapter, index) => {
+  const item = document.createElement("button");
+
+  item.textContent = chapter;
+  item.style.display = "block";
+  item.style.width = "100%";
+  item.style.marginTop = "8px";
+
+  item.addEventListener("click", () => {
+    alert("Открываем: " + chapter);
   });
+
+  chaptersBox.appendChild(item);
+});
 
   showPage("storyReaderPage");
 }
