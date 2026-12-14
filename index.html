@@ -344,7 +344,22 @@ nav button.active {
     <p>Обычная жизнь меняется после загадочного открытия.</p>
   </div>
 </section>
+<section id="storyReaderPage" class="hidden">
+  <button class="secondary" onclick="showPage('storiesPage')">
+    ← Назад к историям
+  </button>
 
+  <div class="panel" style="margin-top:12px">
+    <h2 id="storyTitle"></h2>
+    <span class="tag" id="storyGenre"></span>
+    <p id="storyDescription"></p>
+  </div>
+
+  <div class="panel">
+    <h3>Главы</h3>
+    <div id="storyChapters"></div>
+  </div>
+</section>
 <section id="settingsPage" class="hidden">
   <h2>Настройки</h2>
 
@@ -493,6 +508,7 @@ function showPage(pageId) {
     "homePage",
     "chatPage",
     "storiesPage",
+    "storyReaderPage",
     "settingsPage"
   ];
 
@@ -510,7 +526,60 @@ function showPage(pageId) {
     );
   });
 }
+const stories = {
+  "Последнее сообщение": {
+    genre: "Мистика · Детектив",
+    description: "Неизвестный номер прислал сообщение, которое изменит всё.",
+    chapters: [
+      "Глава 1. Неизвестный номер",
+      "Глава 2. Кто ты?",
+      "Глава 3. Тайна прошлого"
+    ]
+  },
 
+  "Под одним небом": {
+    genre: "Романтика · Драма",
+    description: "Новая встреча, старые секреты и чувства, которые сложно объяснить.",
+    chapters: [
+      "Глава 1. Новая встреча",
+      "Глава 2. Неожиданный разговор",
+      "Глава 3. Под одним небом"
+    ]
+  },
+
+  "Секрет другого мира": {
+    genre: "Фэнтези · Приключения",
+    description: "Обычная жизнь меняется после загадочного открытия.",
+    chapters: [
+      "Глава 1. Загадочная дверь",
+      "Глава 2. Другой мир",
+      "Глава 3. Первое испытание"
+    ]
+  }
+};
+
+function openStory(title) {
+  const story = stories[title];
+
+  if (!story) return;
+
+  document.getElementById("storyTitle").textContent = title;
+  document.getElementById("storyGenre").textContent = story.genre;
+  document.getElementById("storyDescription").textContent = story.description;
+
+  const chaptersBox = document.getElementById("storyChapters");
+  chaptersBox.innerHTML = "";
+
+  story.chapters.forEach(chapter => {
+    const item = document.createElement("div");
+    item.className = "panel";
+    item.textContent = chapter;
+    item.style.marginTop = "8px";
+    chaptersBox.appendChild(item);
+  });
+
+  showPage("storyReaderPage");
+}
 function renderCharacters() {
   charactersBox.innerHTML = "";
 
