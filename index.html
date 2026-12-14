@@ -797,7 +797,94 @@ function renderSuggestions() {
     suggestionsBox.appendChild(button);
   });
 }
+function purpleAI(userText, character) {
+  const identity = (
+    (character.name || "") + " " + (character.id || "")
+  ).toLowerCase();
 
+  const message = userText.toLowerCase();
+
+  const characters = {
+    alex: [
+      "Ты задаёшь интересные вопросы. Но не все ответы стоит получать сразу.",
+      "Я не ожидал, что ты так быстро это заметишь.",
+      "Есть кое-что, о чём я пока не могу рассказать.",
+      "Хм... Кажется, ты начинаешь понимать ситуацию."
+    ],
+    max: [
+      "Ахах, вот это поворот! И что будем делать дальше?",
+      "Слушай, у меня даже есть идея!",
+      "Ну ты умеешь удивлять, конечно!",
+      "Ладно, признаю, это было неожиданно."
+    ],
+    sofia: [
+      "Мне приятно, что ты поделился этим со мной.",
+      "Я тебя внимательно слушаю. Рассказывай!",
+      "Надеюсь, у тебя всё будет хорошо.",
+      "Знаешь, иногда разговоры действительно помогают."
+    ],
+    daniel: [
+      "Интересное наблюдение. Давай разберёмся.",
+      "Я думаю, здесь есть ещё одна деталь.",
+      "Попробуем посмотреть на ситуацию с другой стороны.",
+      "Твоя версия вполне может оказаться правильной."
+    ],
+    leon: [
+      "Не стоит останавливаться на полпути.",
+      "Любопытно. Посмотрим, что будет дальше.",
+      "Я предпочитаю действовать, а не просто рассуждать.",
+      "Похоже, впереди нас ждёт кое-что интересное."
+    ],
+    victoria: [
+      "Иногда тишина говорит больше слов.",
+      "Я заметила одну странную деталь...",
+      "Не всё так просто, как кажется.",
+      "У меня есть ощущение, что это только начало."
+    ]
+  };
+
+  let key = "alex";
+
+  if (identity.includes("макс") || identity.includes("max")) key = "max";
+  else if (identity.includes("соф") || identity.includes("soph")) key = "sofia";
+  else if (identity.includes("дани") || identity.includes("dan")) key = "daniel";
+  else if (identity.includes("леон") || identity.includes("leon")) key = "leon";
+  else if (identity.includes("виктор") || identity.includes("vict")) key = "victoria";
+
+  let reply;
+
+  if (message.includes("привет")) {
+    const greetings = {
+      alex: "Привет. Рад, что ты написал.",
+      max: "О, привет! Ну что, какие новости?",
+      sofia: "Привет! Как твои дела?",
+      daniel: "Привет. Как проходит твой день?",
+      leon: "Привет! Давно не общались.",
+      victoria: "Привет... Я как раз хотела поговорить."
+    };
+
+    reply = greetings[key];
+  } else if (message.includes("как дела")) {
+    reply = {
+      alex: "Всё относительно спокойно. А у тебя?",
+      max: "Отлично! А теперь рассказывай, как ты!",
+      sofia: "Всё хорошо, спасибо! А у тебя?",
+      daniel: "Всё в порядке. Ничего необычного.",
+      leon: "Нормально. Главное — не скучать.",
+      victoria: "Неплохо... Спасибо, что спросил."
+    }[key];
+  } else {
+    const replies = characters[key];
+    const previous = purpleAI.lastReplies || {};
+    const available = replies.filter(item => item !== previous[key]);
+
+    reply = available[Math.floor(Math.random() * available.length)];
+    previous[key] = reply;
+    purpleAI.lastReplies = previous;
+  }
+
+  return reply;
+}
 function sendMessage(text) {
   const cleanText = text.trim();
 
@@ -819,10 +906,7 @@ function sendMessage(text) {
   messageInput.value = "";
 
   setTimeout(() => {
-    const replies = currentCharacter.replies;
-    const reply = replies[
-      Math.floor(Math.random() * replies.length)
-    ];
+    const reply = purpleAI(cleanText, currentCharacter);
 
     history.push({
       text: reply,
