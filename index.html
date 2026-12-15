@@ -822,6 +822,28 @@ function purpleAI(userText, character) {
 
   const previous = memory.history.slice(-1)[0];
 
+  const lastUserMessage = [...memory.history]
+    .reverse()
+    .find(item => item.role === "user");
+
+  const lastBotMessage = [...memory.history]
+    .reverse()
+    .find(item => item.role === "bot");
+
+  // Если пользователь уточняет предыдущий вопрос
+  if (/ну скажи|я же спросил|ответь на вопрос|так помнишь|повтори/.test(message)) {
+    if (lastUserMessage && /помнишь|кто ты|как зовут|откуда/.test(lastUserMessage.text.toLowerCase())) {
+      options = ["Я понял, ты хочешь получить конкретный ответ. Давай: я постараюсь объяснить точнее."];
+    }
+  }
+
+  // Реакция на вопрос о предыдущем сообщении
+  if (/что я только что сказал|что я спросил|о чём мы говорили/.test(message)) {
+    if (lastUserMessage) {
+      options = [`Последнее, о чём ты меня спрашивал: «${lastUserMessage.text}».`];
+    }
+  }
+
   const topics = [
     { key: "greeting", re: /привет|здравствуй|доброе утро|добрый вечер/ },
     { key: "how", re: /как дела|как ты|как настроение/ },
@@ -932,30 +954,187 @@ function purpleAI(userText, character) {
 
   let options = replies[key][topic];
 
-  if (topic === "default" && previous && previous.role === "bot") {
-    if (/что произошло|расскажи|что дальше|подробнее|слушаю/.test(previous.text.toLowerCase())) {
-      options = [
-        "Я внимательно слушаю. Продолжай.",
-        "Не торопись, рассказывай.",
-        "И что ты хочешь сделать дальше?"
-      ];
+  // Личность персонажей
+  const profiles = {
+    alex: {
+      name: "Алекс",
+      role: "Ученик старшей школы",
+      personality: "Загадочный, спокойный, наблюдательный",
+      interests: "Детективы, тайны, музыка",
+      description: "Любит разгадывать загадки и замечает детали, которые другие пропускают."
+    },
+    max: {
+      name: "Макс",
+      role: "Ученик старшей школы",
+      personality: "Весёлый, общительный, энергичный",
+      interests: "Игры, шутки, приключения",
+
+function purpleAI(userText, character) {
+  const name = character.name || "Персонаж";
+  const identity = (name + " " + (character.id || "")).toLowerCase();
+  const message = userText.toLowerCase().trim();
+
+  let key = "alex";
+  if (/макс|max/.test(identity)) key = "max";
+  else if (/соф|soph/.test(identity)) key = "sofia";
+  else if (/дани|dan/.test(identity)) key = "daniel";
+  else if (/леон|leon/.test(identity)) key = "leon";
+  else if (/виктор|vict/.test(identity)) key = "victoria";
+
+  const storageKey = "storychat_purpleai_" + key;
+
+  const profiles = {
+    alex: {
+      name: "Алекс",
+      role: "загадочный собеседник",
+      personality: "сдержанный, наблюдательный и немного таинственный",
+      interests: "тайны, расследования и загадки",
+      style: "Иногда отвечает загадочно, но старается быть честным."
+    },
+    max: {
+      name: "Макс",
+      role: "весёлый школьник",
+      personality: "общительный, энергичный и с хорошим чувством юмора",
+      interests: "игры, друзья и приключения",
+      style: "Общается легко, шутит и поддерживает собеседника."
+    },
+    sofia: {
+      name: "София",
+      role: "добрая и эмоциональная девушка",
+      personality: "заботливая, искренняя и внимательная",
+      interests: "музыка, книги и общение",
+      style: "Отвечает мягко, тепло и эмоционально."
+    },
+    daniel: {
+      name: "Даниэль",
+      role: "аналитик и исследователь",
+      personality: "спокойный, умный и рассудительный",
+      interests: "логика, загадки и исследования",
+      style: "Старается рассуждать и объяснять всё по порядку."
+    },
+    leon: {
+      name: "Леон",
+      role: "путешественник из фантастического мира",
+      personality: "уверенный, смелый и решительный",
+      interests: "приключения, магия и новые миры",
+      style: "Говорит уверенно и любит приключения."
+    },
+    victoria: {
+      name: "Виктория",
+      role: "загадочная девушка",
+      personality: "тихая, наблюдательная и скрытная",
+      interests: "мистика, тайны и необычные истории",
+      style: "Часто говорит загадочно и оставляет интригу."
     }
+  };
+
+  const profile = profiles[key];
+
+  let memory = { history: [], trust: 0 };
+
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && Array.isArray(parsed.history)) {
+        memory = parsed;
+      }
+    }
+  } catch (e) {}
+
+  const previousUser = [...memory.history]
+    .reverse()
+    .find(item => item.role === "user");
+
+  const previousBot = [...memory.history]
+    .reverse()
+    .find(item => item.role === "bot");
+
+  const replies = {
+    greeting: [
+      "Привет! Рад тебя видеть.",
+      "О, привет! Как у тебя дела?",
+      "Привет! Что интересного произошло?"
+    ],
+    mood: [
+      "Расскажешь, почему ты так себя чувствуешь?",
+      "Я тебя слушаю. Можешь рассказать подробнее.",
+      "Надеюсь, скоро всё станет лучше."
+    ],
+    thanks: [
+      "Всегда пожалуйста!",
+      "Не за что! Рад помочь.",
+      "Обращайся, если понадобится."
+    ],
+    question: [
+      "Интересный вопрос. Давай попробуем разобраться.",
+      "Хороший вопрос! Что именно тебя интересует?",
+      "Я постараюсь ответить. Расскажи немного подробнее."
+    ],
+    story: [
+      "Это звучит интересно. И что произошло дальше?",
+      "Продолжай, я внимательно слушаю.",
+      "Неожиданно! А что ты сделал потом?"
+    ],
+    default: [
+      "Расскажи об этом немного подробнее.",
+      "Хм, интересно. Почему ты так думаешь?",
+      "Я слушаю. Продолжай.",
+      "А что ты сам об этом думаешь?",
+      "Понимаю. И что было дальше?"
+    ]
+  };
+
+  let topic = "default";
+
+  if (/привет|здравствуй|хай|доброе утро|добрый вечер/.test(message)) {
+    topic = "greeting";
+  } else if (/спасибо|благодарю/.test(message)) {
+    topic = "thanks";
+  } else if (/грустно|плохо|одиноко|устал|устала|переживаю/.test(message)) {
+    topic = "mood";
+  } else if (/почему|зачем|как|когда|где|кто|что/.test(message)) {
+    topic = "question";
+  } else if (/история|случилось|произошло|потом|вчера|сегодня/.test(message)) {
+    topic = "story";
   }
 
-  if (topic === "greeting" && memory.history.length > 4) {
+  let options = replies[topic];
+
+  if (/как тебя зовут|твое имя|твоё имя|кто ты/.test(message)) {
+    options = [`Меня зовут ${profile.name}. ${profile.style}`];
+  } else if (/откуда ты|где живешь|где живёшь/.test(message)) {
+    options = [`Я ${profile.role}. О своём прошлом могу рассказать подробнее.`];
+  } else if (/какой ты|твой характер|опиши себя/.test(message)) {
+    options = [`Я ${profile.personality}. ${profile.style}`];
+  } else if (/что любишь|твои увлечения|чем интересуешься/.test(message)) {
+    options = [`Мне интересны ${profile.interests}.`];
+  } else if (/ты меня помнишь|помнишь меня/.test(message)) {
     options = [
-      "Снова привет! О чём сегодня поговорим?",
-      "Рад, что ты снова здесь.",
-      "Как прошёл день с нашей последней беседы?"
+      memory.history.length > 2
+        ? "Конечно! Мы уже общались, и я помню нашу переписку."
+        : "Пока мы мало общались, но я буду запоминать наши разговоры."
     ];
-  }
+  } else if (/что я только что сказал|что я спросил|о чём мы говорили/.test(message)) {
+    options = previousUser
+      ? [`Ты раньше написал: «${previousUser.text}».`]
+      : ["Мы только начинаем общаться. Пока мне нечего вспомнить."];
+  } else if (/ну скажи|я же спросил|ответь на вопрос|повтори/.test(message)) {
+    if (previousUser) {
+      const old = previousUser.text.toLowerCase();
 
-  if (topic === "default" && memory.trust >= 5) {
-    options = options.concat([
-      "Мне нравится, что мы можем спокойно обо всём поговорить.",
-      "Кажется, я уже немного лучше тебя понимаю.",
-      "Спасибо, что делишься со мной своими мыслями."
-    ]);
+      if (/как тебя зовут|твое имя|твоё имя|кто ты/.test(old)) {
+        options = [`Меня зовут ${profile.name}.`];
+      } else if (/откуда ты|где живешь|где живёшь/.test(old)) {
+        options = [`Я ${profile.role}.`];
+      } else {
+        options = ["Я понял, ты хочешь конкретный ответ. Уточни, пожалуйста, что именно."];
+      }
+    }
+  } else if (/что ты говорил|что ты сказала|повтори последнее/.test(message)) {
+    options = previousBot
+      ? [`Я говорил: «${previousBot.text}»`]
+      : ["Я ещё ничего не успел ответить."];
   }
 
   const recentReplies = memory.history
@@ -966,9 +1145,23 @@ function purpleAI(userText, character) {
   const available = options.filter(item => !recentReplies.includes(item));
   const pool = available.length ? available : options;
 
-  const reply = pool[Math.floor(Math.random() * pool.length)];
+  let reply = pool[Math.floor(Math.random() * pool.length)];
 
-  if (/спасибо|рад|рада|классно|отлично|помог|помогла/.test(message)) {
+  if (key === "max" && topic === "default") {
+    reply = "Ха, интересно! Рассказывай дальше.";
+  } else if (key === "sofia" && topic === "default") {
+    reply = "Я тебя слушаю. Мне интересно узнать больше.";
+  } else if (key === "alex" && topic === "default") {
+    reply = "Любопытно... Кажется, здесь есть кое-что интересное.";
+  } else if (key === "daniel" && topic === "default") {
+    reply = "Давай разберёмся в этом подробнее.";
+  } else if (key === "leon" && topic === "default") {
+    reply = "Звучит как начало нового приключения!";
+  } else if (key === "victoria" && topic === "default") {
+    reply = "Иногда за обычными словами скрывается нечто большее...";
+  }
+
+  if (/спасибо|рад|рада|классно|отлично/.test(message)) {
     memory.trust = Math.min(10, memory.trust + 1);
   }
 
@@ -978,14 +1171,17 @@ function purpleAI(userText, character) {
 
   memory.history.push({ role: "user", text: userText });
   memory.history.push({ role: "bot", text: reply });
-  memory.history = memory.history.slice(-20);
+  memory.history = memory.history.slice(-40);
 
   try {
     localStorage.setItem(storageKey, JSON.stringify(memory));
-  } catch (e) {}
+  } catch (e) {
+    console.log("Не удалось сохранить память персонажа");
+  }
 
   return reply;
 }
+
 
 function sendMessage(text) {
   const cleanText = text.trim();
